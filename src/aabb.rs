@@ -1,4 +1,4 @@
-use crate::ray::{Ray, RayHit};
+use crate::ray::{Ray, Raycastable};
 use crate::vec3::Vec3;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -76,8 +76,10 @@ impl Aabb {
 
         Some((t_near, t_far))
     }
+}
 
-    pub fn intersect(&self, ray: &Ray) -> Option<f32> {
+impl Raycastable for Aabb {
+    fn intersect(&self, ray: &Ray) -> Option<f32> {
         let (t_near_x, t_far_x) =
             Self::slab_intersection(self.min().x, self.max().x, ray.origin.x, ray.direction().x)?;
         let (t_near_y, t_far_y) =
@@ -88,7 +90,7 @@ impl Aabb {
         let t_enter = t_near_x.max(t_near_y).max(t_near_z);
         let t_exit = t_far_x.min(t_far_y).min(t_far_z);
 
-        if t_enter > t_exit || t_exit < 0.0{
+        if t_enter > t_exit || t_exit < 0.0 {
             None
         } else if t_enter >= 0.0 {
             Some(t_enter)
@@ -97,13 +99,13 @@ impl Aabb {
         }
     }
 
-    pub fn normal_at(&self, point: Vec3) -> Vec3 {
-        let d_x = (point.x-self.max().x).abs();
-        let d_nx = (point.x-self.min().x).abs();
-        let d_y = (point.y-self.max().y).abs();
-        let d_ny = (point.y-self.min().y).abs();
-        let d_z = (point.z-self.max().z).abs();
-        let d_nz = (point.z-self.min().z).abs();
+    fn normal_at(&self, point: Vec3) -> Vec3 {
+        let d_x = (point.x - self.max().x).abs();
+        let d_nx = (point.x - self.min().x).abs();
+        let d_y = (point.y - self.max().y).abs();
+        let d_ny = (point.y - self.min().y).abs();
+        let d_z = (point.z - self.max().z).abs();
+        let d_nz = (point.z - self.min().z).abs();
 
         let faces = [
             (d_x, Vec3::new(1.0, 0.0, 0.0)),
@@ -116,7 +118,7 @@ impl Aabb {
 
         let (mut closest_distance, mut closest_normal) = faces[0];
 
-        for (distance,normal) in faces {
+        for (distance, normal) in faces {
             if closest_distance > distance {
                 closest_distance = distance;
                 closest_normal = normal;
@@ -124,13 +126,5 @@ impl Aabb {
         }
 
         closest_normal
-    }
-
-    pub fn raycast(&self, ray: &Ray) -> Option<RayHit> {
-        let distance = self.intersect(ray)?;
-        let point = ray.at(distance);
-        let normal = self.normal_at(point);
-
-        Some(RayHit{distance,point,normal})
     }
 }

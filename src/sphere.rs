@@ -1,4 +1,4 @@
-use crate::ray::{Ray, RayHit};
+use crate::ray::{Ray, Raycastable};
 use crate::vec3::Vec3;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -24,8 +24,10 @@ impl Sphere {
     pub fn contains(&self, point: Vec3) -> bool {
         (point - self.center).magnitude_squared() <= self.radius().powi(2)
     }
+}
 
-    pub fn intersect(&self, ray: &Ray) -> Option<f32> {
+impl Raycastable for Sphere {
+    fn intersect(&self, ray: &Ray) -> Option<f32> {
         let oc = ray.origin - self.center;
         let a = ray.direction().dot(&ray.direction());
         let b = (2.0 * oc).dot(&ray.direction());
@@ -49,19 +51,7 @@ impl Sphere {
         }
     }
 
-    pub fn normal_at(&self, point: Vec3) -> Vec3 {
+    fn normal_at(&self, point: Vec3) -> Vec3 {
         (point - self.center).normalize()
-    }
-
-    pub fn raycast(&self, ray: &Ray) -> Option<RayHit> {
-        let distance = self.intersect(ray)?;
-        let point = ray.at(distance);
-        let normal = self.normal_at(point);
-
-        Some(RayHit {
-            distance,
-            point,
-            normal,
-        })
     }
 }

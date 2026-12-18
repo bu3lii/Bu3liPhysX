@@ -13,6 +13,22 @@ pub struct RayHit {
     pub normal: Vec3,
 }
 
+pub trait Raycastable {
+    fn intersect(&self, ray: &Ray) -> Option<f32>;
+    fn normal_at(&self, point: Vec3) -> Vec3;
+    fn raycast(&self, ray: &Ray) -> Option<RayHit> {
+        let distance = self.intersect(ray)?;
+        let point = ray.at(distance);
+        let normal = self.normal_at(point);
+
+        Some(RayHit {
+            distance,
+            point,
+            normal,
+        })
+    }
+}
+
 impl Ray {
     pub fn new(origin: Vec3, direction: Vec3) -> Self {
         assert!(direction != Vec3::zero(), "direction must be nonzero");
