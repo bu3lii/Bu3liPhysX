@@ -273,7 +273,14 @@ mod tests {
             z: 0.0,
         };
 
-        assert_eq!(new.momentum(), Vec3 {x: 10.0, y: 0.0, z: 0.0});
+        assert_eq!(
+            new.momentum(),
+            Vec3 {
+                x: 10.0,
+                y: 0.0,
+                z: 0.0
+            }
+        );
     }
 
     #[test]
