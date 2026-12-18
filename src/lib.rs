@@ -13,6 +13,7 @@ mod tests {
     }
 }
 
+pub mod aabb;
 pub mod body;
 pub mod plane;
 pub mod ray;
