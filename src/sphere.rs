@@ -1,4 +1,5 @@
 use crate::vec3::Vec3;
+use crate::ray::Ray;
 
 #[derive(Debug,Clone,Copy,PartialEq)]
 pub struct Sphere {
@@ -19,5 +20,27 @@ impl Sphere {
 
     pub fn contains(&self, point: Vec3) -> bool {
         (point-self.center).magnitude_squared() <= self.radius().powi(2)
+    }
+
+    pub fn intersect(&self, ray: &Ray) -> Option<f32> {
+        let oc = ray.origin - self.center;
+        let a = ray.direction().dot(&ray.direction());
+        let b = (2.0*oc).dot(&ray.direction());
+        let c = oc.dot(&oc)-self.radius().powi(2);
+
+        let disc = b.powi(2) - (4.0*a*c);
+
+        if disc < 0.0 { return None }
+
+        let t1 = (-b + disc.sqrt()) / (2.0*a);
+        let t2 = (-b - disc.sqrt()) / (2.0*a);
+
+        if t2 >= 0.0 {
+            Some(t2)
+        } else if t1 >= 0.0 {
+            Some(t1)
+        } else {
+            None
+        }
     }
 }
